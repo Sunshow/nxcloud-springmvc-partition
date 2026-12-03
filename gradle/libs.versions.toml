@@ -1,7 +1,7 @@
 [versions]
-org-jetbrains-kotlin = "1.9.22"
-org-springframework-boot = "3.2.1"
-kotlin-logging-jvm = "6.0.3"
+org-jetbrains-kotlin = "2.3.20"
+org-springframework-boot = "4.2.0"
+kotlin-logging-jvm = "7.0.13"
 
 [libraries]
 javax-jaxb = { module = "javax.xml.bind:jaxb-api", version = "2.3.1" }

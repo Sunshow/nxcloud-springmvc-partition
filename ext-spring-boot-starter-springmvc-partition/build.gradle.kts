@@ -3,5 +3,5 @@ dependencies {
     api("org.springframework.boot:spring-boot-autoconfigure")
 
     compileOnly("org.springframework:spring-webmvc")
-    compileOnly("com.fasterxml.jackson.core:jackson-databind")
+    compileOnly("tools.jackson.core:jackson-databind")
 }
