@@ -4,7 +4,7 @@ import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
 import nxcloud.ext.springmvc.partition.spi.MvcPartitionRegistration
 import nxcloud.ext.springmvc.partition.spi.PartitionRequestContext
-import org.apache.commons.lang3.StringUtils
+import nxcloud.ext.springmvc.partition.util.PartitionPathMatcher
 import org.springframework.context.ApplicationContext
 import org.springframework.context.ApplicationContextAware
 import org.springframework.stereotype.Component
@@ -38,13 +38,15 @@ class PartitionRequestContextHolder : ApplicationContextAware {
         }
 
         private fun requestURI(): String {
-            return StringUtils.substringAfter(request().requestURI, request().contextPath)
+            val req = request()
+            return PartitionPathMatcher.resolveMappingUri(req.requestURI, req.contextPath)
         }
 
         fun partition(): String? {
+            val mappingUri = requestURI()
             return partitionRegistrationMap.values
                 .firstOrNull {
-                    requestURI().startsWith("/${it.partition}/")
+                    PartitionPathMatcher.matchesPartition(mappingUri, it.partition)
                 }
                 ?.partition
         }
@@ -60,8 +62,9 @@ class PartitionRequestContextHolder : ApplicationContextAware {
         fun current(): PartitionRequestContext {
             var context = contextThreadLocal.get()
             if (context == null) {
-                context = if (partition() != null) {
-                    createContext(partition()!!)
+                val matchedPartition = partition()
+                context = if (matchedPartition != null) {
+                    createContext(matchedPartition)
                 } else {
                     empty
                 }

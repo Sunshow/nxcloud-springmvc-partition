@@ -7,7 +7,7 @@ import nxcloud.ext.springmvc.partition.exception.PartitionServletWrapperExceptio
 import nxcloud.ext.springmvc.partition.exception.PartitionServletWrapperExceptionApplicationEvent
 import nxcloud.ext.springmvc.partition.spi.MvcPartitionRegistration
 import nxcloud.ext.springmvc.partition.spi.MvcPartitionServletErrorContext
-import org.apache.commons.lang3.StringUtils
+import nxcloud.ext.springmvc.partition.util.PartitionPathMatcher
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.webmvc.error.ErrorController
 import org.springframework.context.ApplicationContext
@@ -28,16 +28,18 @@ class PartitionErrorController : ErrorController {
     @Throws(Exception::class)
     fun handleError(request: HttpServletRequest, modelMap: ModelMap) {
         // 捕获从filter等处过来的异常或者处理404等 然后将异常重新抛出给全局处理
-        val statusCode = request.getAttribute(RequestDispatcher.ERROR_STATUS_CODE) as Int
-        val exception = request.getAttribute(RequestDispatcher.ERROR_EXCEPTION) as Exception?
-        val errorMessage = request.getAttribute(RequestDispatcher.ERROR_MESSAGE) as String?
+        val statusCode = (request.getAttribute(RequestDispatcher.ERROR_STATUS_CODE) as? Int) ?: 500
+        val exception = request.getAttribute(RequestDispatcher.ERROR_EXCEPTION) as? Exception
+        val errorMessage = request.getAttribute(RequestDispatcher.ERROR_MESSAGE) as? String
 
-        val forwardUri = request.getAttribute(RequestDispatcher.FORWARD_REQUEST_URI) as String
-        val mappingUri = StringUtils.substringAfter(forwardUri, request.contextPath)
+        val forwardUri = (request.getAttribute(RequestDispatcher.FORWARD_REQUEST_URI) as? String)
+            ?: (request.getAttribute(RequestDispatcher.ERROR_REQUEST_URI) as? String)
+            ?: request.requestURI
+        val mappingUri = PartitionPathMatcher.resolveMappingUri(forwardUri, request.contextPath)
 
         val partition = partitions
             ?.firstOrNull { partition ->
-                mappingUri.startsWith("/${partition.partition}/") && (
+                PartitionPathMatcher.matchesPartition(mappingUri, partition.partition) && (
                         partition.servletExceptionPredicate
                             ?.invoke(
                                 MvcPartitionServletErrorContext(
