@@ -9,7 +9,7 @@ import nxcloud.ext.springmvc.partition.spi.MvcPartitionRegistration
 import nxcloud.ext.springmvc.partition.spi.MvcPartitionServletErrorContext
 import org.apache.commons.lang3.StringUtils
 import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.boot.web.servlet.error.ErrorController
+import org.springframework.boot.webmvc.error.ErrorController
 import org.springframework.context.ApplicationContext
 import org.springframework.ui.ModelMap
 import org.springframework.web.bind.annotation.RequestMapping

@@ -20,7 +20,7 @@ allprojects {
         google()
     }
 
-    tasks.create("downloadDependencies") {
+    tasks.register("downloadDependencies") {
         description = "Download all dependencies to the Gradle cache"
         doLast {
             for (configuration in configurations) {
@@ -75,11 +75,9 @@ subprojects {
     }
 
     tasks.withType<KotlinCompile> {
-        kotlinOptions {
-            jvmTarget = JavaVersion.VERSION_17.toString()
-            freeCompilerArgs = listOf(
-                "-Xjvm-default=all",
-            )
+        compilerOptions {
+            jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+            freeCompilerArgs.add("-Xjvm-default=all")
         }
     }
 
@@ -87,6 +85,7 @@ subprojects {
 
     tasks.withType<Test> {
         useJUnitPlatform()
+        failOnNoDiscoveredTests = false
         @Suppress("UNNECESSARY_NOT_NULL_ASSERTION")
         jvmArgs = jvmArgs!! + listOf(
             "-XX:+HeapDumpOnOutOfMemoryError"
@@ -121,7 +120,7 @@ subprojects {
         testImplementation("org.jetbrains.kotlin:kotlin-test")
         testImplementation("org.junit.jupiter:junit-jupiter-api")
         testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine")
-        testRuntimeOnly("org.junit.vintage:junit-vintage-engine")
+        testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     }
 
 }
@@ -137,7 +136,7 @@ subprojects {
     publishing {
 
         // 发布 release
-        version = "1.0.2"
+        version = "2.0.0"
 
         val sourcesJar by tasks.registering(Jar::class) {
             archiveClassifier.set("sources")
@@ -214,6 +213,7 @@ subprojects {
     }
 
     signing {
+        isRequired = gradle.taskGraph.allTasks.any { it.name.contains("PublicationToMavenRepository") }
         sign(publishing.publications["mavenJava"])
     }
 
